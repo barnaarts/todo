@@ -6,6 +6,6 @@ head = '''<meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 </head><body>
-<script src="standalone.js?v=2"></script>'''
+<script src="standalone.js?v=3"></script>'''
 assert s.count('</head><body>') == 1
 open('index.html', 'w').write(s.replace('</head><body>', head))

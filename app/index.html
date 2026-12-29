@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>My to-dos</title>
-<meta name="claude:search" content="A personal to-do app on top of a Notion Tasks database. It shows what is due today, what is coming up, what is waiting on someone and what has no date, and groups related tasks into projects. Finished tasks are crossed out and fade away. Tasks can be added, finished, postponed or parked as ideas, and each change is saved in Notion. The list fills the screen, with projects as blue bars, details as small bubbles, a snooze button on each task, and pull down to refresh. Also called a task list, planner or daily agenda.">
+<meta name="claude:search" content="A personal to-do app on top of a Notion Tasks database. It shows what is due today, what is coming up, what is waiting on someone and what has no date, and groups related tasks into projects. Finished tasks are crossed out and fade away. Tasks can be added, finished, postponed or parked as ideas, and each change is saved in Notion. The list fills the screen, in coloured groups that fold up, with tabs to jump between them, small sounds, confetti, and a little figure that pushes the page open to refresh. Also called a task list, planner or daily agenda.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
 <style>
@@ -16,7 +16,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-main{padding:max(10px,env(safe-area-inset-top)) max(16px,4vw) calc(104px + env(safe-area-inset-bottom))}
+main.in{padding:0 max(10px,2vw) calc(150px + env(safe-area-inset-bottom))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .panel{position:sticky;top:0;z-index:2;background:var(--blue);color:#fff;padding:max(12px,env(safe-area-inset-top)) 0 14px}
 .panel form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -30,33 +30,42 @@ main{padding:max(10px,env(safe-area-inset-top)) max(16px,4vw) calc(104px + env(s
 #dock #plus{width:60px;height:60px;background:var(--sun);color:#10183a;border:0}
 #dock [aria-expanded=true]{background:var(--blue);color:#fff}
 html{overscroll-behavior-y:contain}
-#pull{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dim);font-size:15px}
-#pull svg{width:20px;height:20px;fill:none;stroke:var(--act);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
-#pull.go svg{transform:rotate(180deg)}#pull.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
-#fil.on::after{content:"";position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid #10183a}
+#pull{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:light-dark(#dbe3ff,#1b2a72)}
+#pull svg{width:160px;height:100px;flex:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#dock .up{background:var(--blue);color:#fff;border-color:#fff}
+#fil.on:not(.up)::after{content:"";position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid #10183a}
 #chip{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
 #chip button{border:0;background:none;color:var(--act);font-weight:700;padding:0 6px;flex:none}
-h2{font-size:15px;margin:22px 0 2px;color:var(--dim);font-weight:700}#list>h2:first-child{margin-top:4px}
-#list>h2.ph{margin-bottom:0}
-h2.pj{margin:8px 0 0;color:#fff;background:var(--blue);border-radius:10px}
-.pj button{width:100%;border:0;background:none;padding:0 12px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:19px;text-align:start;min-height:52px}
-.pj svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pj [aria-expanded=false] svg{transform:rotate(-90deg)}
+.grp{--g:transparent;background:var(--g);border-radius:20px;padding:2px 10px 4px;margin:0 0 16px;scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+.k-projects{padding:0}.k-projects>h2 button{padding-left:12px}
+.k-now{--g:light-dark(#fff1ad,#3b3510)}.k-late{--g:light-dark(#ffe0cf,#43261b)}.k-week{--g:light-dark(#d9effd,#0f3249)}.k-later{--g:light-dark(#e9e3fb,#2b2359)}.k-wait{--g:light-dark(#e6e8ee,#262c40)}.k-none{--g:light-dark(#f4f1e6,#1f2130)}
+h2{margin:0;font-size:20px;line-height:1.2}
+h2 button{width:100%;border:0;background:none;padding:0 4px 0 6px;display:flex;align-items:center;gap:10px;font-weight:700;text-align:start;min-height:54px}
+h2 button span{flex:1}h2 small{font-size:15px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:14px;padding:2px 11px}
+h2 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}h2 [aria-expanded=false] svg{transform:rotate(-90deg)}
+#tabs{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(10px,2vw)) 8px;padding:max(8px,env(safe-area-inset-top)) max(10px,2vw) 8px}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;border:2px solid transparent;background:var(--g);border-radius:22px;padding:0 14px;font-size:15px;font-weight:700}
+#tabs .k-projects{--g:var(--blue);color:#fff}#tabs [aria-current]{border-color:var(--ink)}
+.pw{background:light-dark(#dbe3ff,#1b2a72);border-radius:20px;margin-bottom:10px;overflow:hidden}.pw ul{padding:0 10px 2px}
+h2.pj{color:#fff;background:var(--blue)}h2.pj small{background:#fff;color:#1b3fd6}h2.pj button{padding:0 12px 0 16px}
 .hint{color:var(--dim);margin:14px 0;max-width:60ch}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+li{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;border-top:1px solid light-dark(#10183a24,#ffffff2b);padding:8px 0}
 li.op{align-items:start}
-.zz{border:1px solid var(--line);background:none;color:var(--act);border-radius:22px;padding:0 12px;font-size:14px;font-weight:500;margin-left:6px}
-.ok{width:44px;height:44px;border:0;background:none;padding:9px}
-.ok i{display:block;width:26px;height:26px;border:2px solid var(--act);border-radius:50%}
+.zz{border:0;background:light-dark(#ffffffb0,#ffffff1c);color:var(--act);border-radius:22px;padding:0 12px;font-size:14px;font-weight:500;margin-left:6px}
+.ok{width:50px;height:50px;border:0;background:none;padding:8px}
+.ok i{display:block;width:34px;height:34px;border:3px solid var(--act);border-radius:50%;background:light-dark(#ffffffb0,transparent)}
+.ok.new i{animation:boing .45s}@keyframes boing{0%{transform:scale(.4)}55%{transform:scale(1.35)}100%{transform:none}}
 @media(hover:hover){.ok:hover i{background:var(--sun)}}
 button{-webkit-tap-highlight-color:transparent}
 .off{animation:fade 30s linear forwards}@keyframes fade{to{opacity:0}}
 .off b{text-decoration:line-through;text-decoration-thickness:2px}.off .ok i{background:var(--act);position:relative}
-.off .ok i::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.off .ok i::after{content:"";position:absolute;left:9px;top:4px;width:7px;height:14px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .nm{border:0;background:none;text-align:start;padding:5px 6px;width:100%;overflow-wrap:anywhere}
 .nm b{display:block;font-weight:500;font-size:17px;line-height:1.3}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.tags span{background:light-dark(#e8ecf9,#232e5e);color:var(--ink);border-radius:12px;padding:1px 9px;font-size:13px;line-height:20px}
+.tags span{background:light-dark(#ffffffb8,#ffffff20);color:var(--ink);border-radius:12px;padding:1px 9px;font-size:13px;line-height:20px}
 .tags .late{background:var(--sun);color:#10183a;font-weight:700}
 .tags .st{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .tags .pr{background:var(--blue);color:#fff}
@@ -69,10 +78,17 @@ button{-webkit-tap-highlight-color:transparent}
 .acts button,.acts a{border:1px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 12px;font-size:15px;color:var(--act);display:inline-flex;align-items:center;text-decoration:none}
 .acts .go{background:var(--sun);color:#10183a;border:0;font-weight:700;padding:0 22px}
 #err{border:2px solid var(--act);border-radius:8px;padding:12px 14px;margin-bottom:10px}
-#toast{position:fixed;z-index:4;inset:auto 16px calc(90px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:#10183a;color:#fff;border:1px solid #ffffff50;border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
-#toast button{background:var(--sun);color:#10183a;border:0;font-weight:700;padding:0 16px}
+#toast{position:fixed;z-index:2;inset:auto 6px calc(6px + env(safe-area-inset-bottom));max-width:812px;min-height:132px;margin:auto;background:var(--sun);color:#10183a;border:3px solid #10183a;border-radius:30px;padding:12px 14px 14px 18px;display:grid;align-content:space-between;gap:8px;box-shadow:0 8px 30px #10183a66;animation:jump .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes jump{0%{transform:translateY(130%) scale(.8)}100%{transform:none}}
+#tmsg{font-size:21px;font-weight:700;line-height:1.2}
+#toast button{background:#10183a;color:#fff;border:0;border-radius:20px;font-size:21px;font-weight:700;min-height:64px;margin-right:146px;transition:opacity .2s}#toast button:disabled{opacity:.45}
+#toast.snz{background:#2a2160;color:#fff;border-color:#b9a9ff}#toast.snz button{background:#fff;color:#2a2160}
+#toast.back{background:#fff;border-color:#1b3fd6}
+#dock:has(~#toast:not([hidden])) #plus{background:#10183a;color:var(--sun)}#dock:has(~#toast.snz:not([hidden])) #plus{background:var(--sun);color:#10183a}
+.bit{position:fixed;z-index:5;width:11px;height:11px;pointer-events:none;border-radius:2px}
+#hap{position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 </style>
-<div id="pull" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg><span></span></div>
+<div id="pull" aria-hidden="true"><svg viewBox="-80 -100 160 100"></svg></div>
 <h1 class="sr">My to-dos</h1><p id="sum" class="sr" role="status"></p>
 <section class="panel" id="padd" aria-label="Add a task" hidden><div class="in"><form id="add">
 <input class="w" id="aname" aria-label="New task" placeholder="New task" autocomplete="off" maxlength="300" enterkeyhint="done">
@@ -83,10 +99,11 @@ button{-webkit-tap-highlight-color:transparent}
 <input class="w" id="q" type="search" aria-label="Search all tasks" placeholder="Search tasks" enterkeyhint="search">
 <select id="view" aria-label="Show"></select>
 <select id="farea" aria-label="Filter by area"><option value="">All areas</option></select>
-<button type="button" data-clear>Clear</button><button class="go">Show</button></form></div></section>
+<button type="button" data-clear>Clear</button><button class="go">Show</button><button type="button" class="w" id="snd" aria-pressed="true">Sound: on</button></form></div></section>
 <main class="in">
 <div id="err" role="alert" hidden></div>
 <div id="chip" hidden><span id="ctext"></span><button type="button" data-clear>Clear</button></div>
+<nav id="tabs" aria-label="Jump to a group" hidden></nav>
 <div id="list"></div>
 </main>
 <div id="dock">
@@ -94,6 +111,7 @@ button{-webkit-tap-highlight-color:transparent}
 <button id="plus" type="button" aria-label="Add task" aria-expanded="false" aria-controls="padd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+<label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <script>
 {
 const DS='collection://96c7f605-300d-48f6-8f9a-37b6e32a4b21',V='0.0.5';
@@ -147,13 +165,14 @@ async function save(t,ch,msg,isUndo){
   const stamp=t.status==='Done'?Date.now():0;t.gone=stamp;if(stamp)t.was=old.status;
   const live=t.status!=='Idea';
   if(!live)T=T.filter(x=>x!==t);else if(!had)T.push(t);
-  open=null;busy.add(t.url);draw();toast('Saving');
+  open=null;busy.add(t.url);draw();
+  const kind=stamp?'done':isUndo?'undo':/^Snoozed/.test(msg)?'snooze':t.status==='Idea'?'idea':'move',look=kind==='snooze'?'snz':isUndo?'back':'';fx(kind);toast(msg,null,look,!isUndo);
   try{
     await mcp.callTool('Notion','notion-update-page',{page_id:t.url,command:'update_properties',properties:p,instructions_version:V});
-    busy.delete(t.url);fail();toast(msg,isUndo?null:()=>save(t,old,'Undone',true));if(stamp)setTimeout(()=>sweep(t,stamp),Math.max(0,stamp+3e4-Date.now()));flush();
+    busy.delete(t.url);fail();toast(msg,isUndo?null:()=>save(t,old,'Undone',true),look);if(stamp)setTimeout(()=>sweep(t,stamp),Math.max(0,stamp+3e4-Date.now()));flush();
   }catch(e){
     busy.delete(t.url);Object.assign(t,old);t.back=0;t.gone=old.status==='Done'?Date.now():0;if(t.gone){const g=t.gone;setTimeout(()=>sweep(t,g),3e4)}if(kept&&!draft){draft=kept;open=t.url}T=T.filter(x=>x!==t);if(had)T.push(t);
-    $('toast').hidden=true;fail(say(e)+' The change may not have been saved. Pull down to refresh and check.');
+    $('toast').hidden=true;fx('oops');fail(say(e)+' The change may not have been saved. Pull down to refresh and check.');
   }
   draw();
 }
@@ -174,12 +193,44 @@ function changes(t){
   return c;
 }
 const dated=d=>({due:d,raw:{s:d,e:null,t:0}});
-function toast(m,u){$('tmsg').textContent=m;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:3500)}
+function toast(m,u,look,wait){ // wait: Undo is shown at once, and works as soon as Notion has saved
+  const b=$('toast'),same=!b.hidden&&$('tmsg').textContent===m;
+  $('tmsg').textContent=m;undoFn=u||null;$('undo').hidden=!u&&!wait;$('undo').disabled=!u;
+  if(!same){b.className=look||'';b.hidden=true;b.offsetWidth}b.hidden=false;clearTimeout(tt);if(!wait)tt=setTimeout(()=>b.hidden=true,u?8000:3500)}
 
+// Fun: short sounds (kept soft and low on purpose: nothing above 600 Hz), a tap you can feel, and confetti
+let ac=null,quiet=false;try{quiet=localStorage.getItem('todo-sound')==='off'}catch{}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TUNES={ // [from Hz, to Hz, start, length, wave]
+  done:[[262,262,0,.16,'sine'],[330,330,.09,.16,'sine'],[392,392,.18,.16,'sine'],[523,523,.27,.34,'sine']],
+  snooze:[[330,262,0,.24,'sine'],[262,147,.26,.5,'sine']],
+  undo:[[392,220,0,.12,'sine'],[220,392,.12,.16,'sine']],
+  add:[[196,440,0,.11,'sine']],
+  move:[[294,392,0,.12,'sine'],[392,494,.12,.14,'sine']],
+  idea:[[392,392,0,.12,'sine'],[494,494,.11,.12,'sine'],[587,587,.22,.26,'sine']],
+  tick:[[330,262,0,.05,'sine']],
+  boing:[[147,330,0,.14,'sine'],[330,175,.14,.14,'sine'],[175,294,.28,.16,'sine']],
+  oops:[[220,175,0,.2,'sine'],[175,131,.22,.28,'sine']]};
+function play(n){
+  if(quiet)return;
+  try{
+    ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const v=n==='tick'?.05:.1;
+    for(const [a,b,at,len,w] of TUNES[n]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at+.01;o.type=w;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.03)}
+  }catch{}
+}
+const BUZZ={done:[20,40,30],snooze:[40],undo:[15,30,15],oops:[60,40,60]};
+function buzz(n){try{if(navigator.vibrate)navigator.vibrate(BUZZ[n]||12);else{const h=$('hap');h.click();if(n==='done')setTimeout(()=>h.click(),110)}}catch{}} // iPhone has no vibrate(): flipping a hidden switch gives its small tap
+const fx=n=>{play(n);buzz(n)};
+function burst(el){
+  if(calm()||!el.animate)return;const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  for(let i=0;i<22;i++){const d=document.createElement('div'),a=Math.random()*6.28,q=50+Math.random()*95;d.className='bit';d.style.cssText=`left:${x-5}px;top:${y-5}px;background:${['#ffd83d','#1b3fd6','#10183a','#fff','#7cc4ff'][i%5]}`;document.body.append(d);
+    d.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*q}px,${Math.sin(a)*q-40}px) rotate(200deg)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*q*1.2}px,${Math.sin(a)*q+110}px) rotate(560deg)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.7,.5,1)'}).onfinish=()=>d.remove()}
+}
 const sets=()=>{const n=plus(0),st=t=>t.gone?t.was:t.status,w=T.filter(t=>st(t)==='Waiting'),a=T.filter(t=>st(t)!=='Waiting'),id=(x,y)=>x.url<y.url?-1:1,by=(x,y)=>x.due<y.due?-1:x.due>y.due?1:id(x,y),doing=t=>st(t)==='Doing'?0:1; // a crossed-out task keeps its place: sort on the status it had, ties on url
   return{now:a.filter(t=>t.due===n).sort(id),late:a.filter(t=>t.due&&t.due<n).sort((x,y)=>-by(x,y)),next:a.filter(t=>t.due>n).sort(by),wait:w.sort((x,y)=>(x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:id(x,y)),none:a.filter(t=>!t.due).sort((x,y)=>doing(x)-doing(y)||(x.created<y.created?1:x.created>y.created?-1:id(x,y)))}};
 const row=t=>{const n=plus(0),late=t.due&&t.due<n,g=t.gone&&!t.back,o=!g&&open===t.url,B=(a,x,c='')=>`<button type="button" data-a="${a}"${c}>${x}</button>`;
-  const li=`<li data-u="${esc(t.url)}"${g?` class="off" style="animation-delay:-${(Date.now()-t.gone)/1e3}s"`:o?' class="op"':''}><button class="ok" type="button" data-a="${g?'undone':'done'}" aria-label="${g?'Done. Put back':'Mark done'}: ${esc(t.name)}"><i></i></button>`;
+  const li=`<li data-u="${esc(t.url)}"${g?` class="off" style="animation-delay:-${(Date.now()-t.gone)/1e3}s"`:o?' class="op"':''}><button class="ok${g&&Date.now()-t.gone<450?' new':''}" type="button" data-a="${g?'undone':'done'}" aria-label="${g?'Done. Put back':'Mark done'}: ${esc(t.name)}"><i></i></button>`;
   if(o){const d=draft?.u===t.url?draft:{},ar=d.area??t.area;
     return li+`<div class="ed"><textarea data-f="name" aria-label="Task name" rows="${Math.ceil((d.name??editName(t)).length/34)||1}" maxlength="1000" enterkeyhint="done">${esc(d.name??editName(t))}</textarea>
 <div class="two"><label>Date<input type="date" data-f="due" value="${esc(d.due??t.due??'')}"></label><label>Area<select data-f="area"><option value="">No area</option>${[...new Set([...AREAS,...(t.area?[t.area]:[])])].map(x=>`<option${x===ar?' selected':''}>${esc(x)}</option>`).join('')}</select></label>${projs().length?`<label>Project<select data-f="project"><option value="">No project</option>${projs().map(x=>`<option${x===(d.project??t.project)?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}</div>
@@ -192,9 +243,13 @@ const row=t=>{const n=plus(0),late=t.due&&t.due<n,g=t.gone&&!t.back,o=!g&&open==
 const snz=t=>{const n=plus(0),d=at(t.due>n?t.due:n);d.setDate(d.getDate()+((8-d.getDay())%7||7));return ymd(d)};
 const projs=()=>[...new Set(T.map(t=>t.project).filter(Boolean))].sort();
 let shut=new Set();try{shut=new Set(JSON.parse(localStorage.getItem('todo-shut')||'[]'))}catch{}
-const pblock=(p,l)=>{const c=shut.has(p);return l.length?`<h2 class="pj"><button type="button" data-p="${esc(p)}" aria-expanded="${!c}"><span>${esc(p)} (${cnt(l)})</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>${c?'':`<ul>${l.map(row).join('')}</ul>`}`:''};
+const CH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const head=(k,h,n,c)=>`<h2${c?` class="${c}"`:''}><button type="button" data-p="${esc(k)}" aria-expanded="${!shut.has(k)}"><span>${esc(h)}</span><small>${n}</small>${CH}</button></h2>`;
+const pblock=(p,l)=>l.length?`<div class="pw">${head(p,p,cnt(l),'pj')}${shut.has(p)?'':`<ul>${l.map(row).join('')}</ul>`}</div>`:'';
 const cnt=l=>l.filter(t=>!t.gone||t.back).length;
-const block=(h,l)=>l.length?`<h2>${h} (${cnt(l)})</h2><ul>${l.map(row).join('')}</ul>`:'';
+let groups=[]; // what the tabs show: [key, label, count]
+const wrap=(k,h,n,body)=>{groups.push([k,h,n]);return`<section class="grp k-${k}" id="g-${k}">${head('g:'+k,h,n)}${shut.has('g:'+k)?'':body()}</section>`};
+const block=(k,h,l)=>l.length?wrap(k,h,cnt(l),()=>`<ul>${l.map(row).join('')}</ul>`):'';
 function draw(){
   const s=sets(),v=$('view').value||'all',q=$('q').value.trim().toLowerCase(),fa=$('farea').value;
   const f=l=>l.filter(t=>(!fa||t.area===fa)&&(!q||open===t.url||(t.name+' '+t.area+' '+t.project+' '+t.action).toLowerCase().includes(q)));
@@ -208,14 +263,27 @@ function draw(){
   dirty=false;
   const order=[...[...s.late].reverse(),...s.now,...s.next,...s.none,...s.wait],pr=v==='all'||v==='projects'?projs().map(p=>pblock(p,f(order.filter(t=>t.project===p)))).join(''):'';
   if(v==='all')for(const k in s)s[k]=s[k].filter(t=>!t.project); // in All, a project's tasks sit together in its own block
+  groups=[];
   const e=plus(7),is=k=>v==='all'||v===k,nx=f(s.next);
-  let h=(pr?'<h2 class="ph">Projects</h2>'+pr:'')+(is('today')?block('Due today',f(s.now))+block('Overdue',f(s.late)):'')+(is('coming-up')?block('Next 7 days',nx.filter(t=>t.due<=e))+block('Later',nx.filter(t=>t.due>e)):'')+(is('waiting')?block('Waiting',f(s.wait)):'')+(is('no-date')?block('No date',f(s.none)):'');
+  let h=(pr?wrap('projects','Projects',projs().filter(p=>f(order.filter(t=>t.project===p)).length).length,()=>pr):'')+(is('today')?block('now','Due today',f(s.now))+block('late','Overdue',f(s.late)):'')+(is('coming-up')?block('week','Next 7 days',nx.filter(t=>t.due<=e))+block('later','Later',nx.filter(t=>t.due>e)):'')+(is('waiting')?block('wait','Waiting',f(s.wait)):'')+(is('no-date')?block('none','No date',f(s.none)):'');
+  $('tabs').hidden=!groups.length;$('tabs').innerHTML=groups.map(([k,n,c])=>`<button type="button" class="k-${k}" data-j="${k}">${n==='Due today'?'Today':n} ${c}</button>`).join('');
   if(!h)h=loading&&!T.length?'<p class="hint">Loading your tasks from Notion</p>':loaded?`<p class="hint">${on.length?'No open task matches that.':'Nothing to do. Press + to add a task.'}</p>`:'';
   else if(loaded&&partial&&!loading)h+='<p class="hint">Not every task could be loaded. Pull down at the top to try again.</p>';
   const u=$('list').contains(ae)&&ae.closest('[data-u]')?.dataset.u,ak=ae?.dataset?.a;
-  $('list').innerHTML=h;
-  if(u){const l=[...$('list').children].flatMap(x=>[...x.children]).find(x=>x.dataset.u===u);(l?.querySelector(`[data-a="${ak}"]`)||l?.querySelector('[data-a]'))?.focus({preventScroll:true})}
+  $('list').innerHTML=h;here();
+  if(u){const l=[...$('list').querySelectorAll('[data-u]')].find(x=>x.dataset.u===u);(l?.querySelector(`[data-a="${ak}"]`)||l?.querySelector('[data-a]'))?.focus({preventScroll:true})}
 }
+let now='';
+const MAG=$('fil').innerHTML,ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>';let up=false;
+function topBtn(){const u=scrollY>500&&$('pfil').hidden;if(u===up)return;up=u;$('fil').innerHTML=u?ARROW:MAG;$('fil').classList.toggle('up',u);$('fil').setAttribute('aria-label',u?'Back to top':'Refine search')}
+function here(){topBtn(); // marks the tab of the group on screen
+  let k=groups[0]?.[0];for(const [g] of groups)if($('g-'+g)?.getBoundingClientRect().top<150)k=g;
+  if(groups.length&&innerHeight+scrollY>=document.documentElement.scrollHeight-4&&scrollY>0&&jumped)k=jumped;
+  for(const b of $('tabs').children){const on=b.dataset.j===k;on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(on&&now!==k)$('tabs').scrollTo({left:b.offsetLeft-60,behavior:'smooth'})}now=k;
+}
+let jumped='';addEventListener('scroll',here,{passive:true});addEventListener('touchmove',()=>jumped='',{passive:true});addEventListener('wheel',()=>jumped='',{passive:true});
+$('tabs').onclick=e=>{const k=e.target.closest('[data-j]')?.dataset.j;if(!k)return;fx('tick');jumped=k;if(shut.delete('g:'+k)){keepShut();draw()}$('g-'+k)?.scrollIntoView({behavior:calm()?'auto':'smooth'})};
+const keepShut=()=>{try{localStorage.setItem('todo-shut',JSON.stringify([...shut]))}catch{}};
 const find=e=>{const u=e.target.closest('[data-u]')?.dataset.u;return T.find(t=>t.url===u)};
 function act(a,t){
   if(document.activeElement?.matches('#list [data-f]'))document.activeElement.blur();
@@ -235,12 +303,12 @@ function act(a,t){
   else if(a==='todo')save(t,{...c,status:'To do'},'Back on your list');
   else save(t,{...c,...dated(when(a))},'Moved to '+nice(when(a)));
 }
-$('list').addEventListener('click',e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){shut.has(p)?shut.delete(p):shut.add(p);try{localStorage.setItem('todo-shut',JSON.stringify([...shut]))}catch{}draw();[...document.querySelectorAll('[data-p]')].find(x=>x.dataset.p===p)?.focus({preventScroll:true});return}const t=find(e),a=e.target.closest('[data-a]')?.dataset.a;if(t&&(a||(t.gone&&!t.back)))act(a,t)});
+$('list').addEventListener('click',e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){fx('tick');shut.has(p)?shut.delete(p):shut.add(p);keepShut();draw();[...$('list').querySelectorAll('[data-p]')].find(x=>x.dataset.p===p)?.focus({preventScroll:true});return}const t=find(e),a=e.target.closest('[data-a]')?.dataset.a;if(t&&(a||(t.gone&&!t.back))){if(a==='done'&&!busy.has(t.url)&&!loading)burst(e.target.closest('[data-a]'));act(a,t)}});
 $('list').addEventListener('input',e=>{const k=e.target.dataset.f,t=find(e);if(!k||!t)return;if(draft?.u!==t.url)draft={u:t.url};draft[k]=e.target.value});
 $('list').addEventListener('focusout',()=>setTimeout(()=>dirty&&draw(),350)); // wait so a tap on a button still lands
 $('list').addEventListener('keydown',e=>{const t=e.target.dataset.f&&find(e);if(!t||e.isComposing)return;if(e.key==='Enter'&&!e.target.matches('select')){e.preventDefault();act('save',t)}else if(e.key==='Escape')act('cancel',t)});
 function panel(id){for(const[p,b]of[['padd','plus'],['pfil','fil']]){const o=p===id&&$(p).hidden;$(p).hidden=!o;$(b).setAttribute('aria-expanded',o);if(o)$(p).querySelector('input').focus({preventScroll:true})}draw()}
-$('plus').onclick=()=>panel('padd');$('fil').onclick=()=>panel('pfil');
+$('plus').onclick=()=>panel('padd');$('fil').onclick=()=>{if(!up)return panel('pfil');fx('tick');jumped='';scrollTo({top:0,behavior:calm()?'auto':'smooth'})};
 $('ref2').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();panel();scrollTo(0,0)};
 document.addEventListener('click',e=>{if(e.target.closest('[data-shut]'))panel();if(e.target.closest('[data-clear]')){$('q').value='';$('farea').value='';$('view').value='all';panel();scrollTo(0,0)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.panel'))panel()});
@@ -249,23 +317,34 @@ $('add').addEventListener('submit',async e=>{
   if(!mcp)return fail('Notion is not connected yet, so the task was not saved.');
   const d=when($('awhen').value),area=$('aarea').value,p={Name:name,Owner:'Albert',Status:'To do'};
   if(d){p['date:Due:start']=d;p['date:Due:is_datetime']=0}if(area)p.Area=area;
-  b.disabled=true;toast('Saving');
+  b.disabled=true;fx('add');toast('Adding');
   try{
     await mcp.callTool('Notion','notion-create-pages',{parent:{type:'data_source_id',data_source_id:DS.slice(13)},pages:[{properties:p}],instructions_version:V});
     $('aname').value='';fail();if(!$('padd').hidden)panel();toast('Added to Notion');b.disabled=false;load();
-  }catch(x){$('toast').hidden=true;fail(say(x)+' The task may not have been added. Pull down to refresh and check before adding it again.');b.disabled=false}
+  }catch(x){$('toast').hidden=true;fx('oops');fail(say(x)+' The task may not have been added. Pull down to refresh and check before adding it again.');b.disabled=false}
 });
+const sndText=()=>{$('snd').textContent='Sound: '+(quiet?'off':'on');$('snd').setAttribute('aria-pressed',!quiet)};sndText();
+$('snd').onclick=()=>{quiet=!quiet;try{localStorage.setItem('todo-sound',quiet?'off':'on')}catch{}sndText();fx('done')};
 $('undo').onclick=()=>{const u=undoFn;$('toast').hidden=true;u?.()};
 { // pull down (or scroll up at the top with a trackpad) to refresh
-  const pl=$('pull'),lab=pl.lastElementChild,GO=64;let y0=null,x0=0,d=0,on=false,sum=NaN,last=0,wr;
-  const show=(h,m,ease)=>{pl.style.transition=ease?'height .2s':'none';pl.style.height=h+'px';if(m)lab.textContent=m;pl.classList.toggle('go',h>=GO)};
-  const run=async()=>{pl.classList.add('busy');show(48,'Refreshing',true);try{await load()}finally{pl.classList.remove('busy');show(0,'',true)}};
-  const hint=h=>show(h,h>=GO?'Let go to refresh':'Pull down to refresh');
+  const pl=$('pull'),art=pl.firstElementChild,GO=72;let y0=null,x0=0,d=0,on=false,sum=NaN,last=0,wr;
+  let was=false,raf=0;
+  const limb=(x1,y1,x2,y2,seg,side)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,k=Math.hypot(x2-x1,y2-y1)/2,o=Math.sqrt(Math.max(0,seg*seg-k*k));return`M${x1} ${y1}L${mx+side*o} ${my}L${x2} ${y2}`};
+  function person(h){ // stands on the list with bent knees and elbows, and straightens up as the roof rises
+    if(h<20){art.innerHTML='';return}
+    const roof=-h+3,hand=-h+9,hip=-Math.min(36,h*.38),neck=hip-h*.27,ok=h>=GO,L=(a,b,c,d,s,e)=>`<path d="${limb(a,b,c,d,s,e)}"/>`;
+    art.innerHTML=`<path d="M-70 ${roof}H70" stroke="var(--sun)" stroke-width="9"/>`+L(-5,hip,-13,-3,19,-1)+L(5,hip,13,-3,19,1)+`<path d="M0 ${hip}V${neck}" stroke-width="9" stroke="var(--act)"/>`+L(-4,neck,-24,hand,17,-1)+L(4,neck,24,hand,17,1)+
+      `<circle cx="0" cy="${neck-10}" r="9" fill="var(--sun)" stroke-width="3"/><path stroke-width="2" d="M-3 ${neck-12}v.1M3 ${neck-12}v.1M-4 ${neck-7}${ok?'q4 5 8 0':'h8'}"/>`+(ok?`<path stroke-width="3" d="M-46 -50l-8 -5M-46 -38h-9M46 -50l8 -5M46 -38h9"/>`:'');
+  }
+  const show=(h,ease)=>{pl.style.transition=ease?'height .25s':'none';pl.style.height=h+'px';if(!ease)person(h);const g=h>=GO;if(g&&!was)fx('tick');was=g&&!ease};
+  const run=async()=>{fx('boing');pl.classList.add('busy');show(92,true);const t0=performance.now(),pump=t=>{person(calm()?88:74+16*Math.sin((t-t0)/110));raf=requestAnimationFrame(pump)};raf=requestAnimationFrame(pump);
+    try{await Promise.all([load(),new Promise(r=>setTimeout(r,900))])}finally{cancelAnimationFrame(raf);pl.classList.remove('busy');show(0,true)}};
+  const hint=h=>show(h);
   addEventListener('touchstart',e=>{y0=null;on=false;if(e.touches.length===1&&scrollY<=0&&!pl.classList.contains('busy')&&!e.target.closest('.panel,#dock,#toast,input,select,textarea')){y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0}},{passive:true});
-  addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;if(!on&&(dy<=0||Math.abs(dx)>dy||e.touches.length>1)){y0=null;return}if(e.cancelable)e.preventDefault();on=true;d=Math.max(0,Math.min(90,dy*.5));hint(d)},{passive:false});
-  addEventListener('touchend',()=>{if(on){d>=GO?run():show(0,'',true)}y0=null;on=false});
-  addEventListener('touchcancel',()=>{if(on)show(0,'',true);y0=null;on=false});
-  addEventListener('wheel',e=>{const n=Date.now();if(n-last>250)sum=scrollY<=0&&e.deltaY<0?0:NaN;last=n;if(isNaN(sum)||pl.classList.contains('busy'))return;if(e.deltaY>0||scrollY>0){sum=NaN;return show(0,'',true)}sum-=e.deltaY;clearTimeout(wr);if(sum>=240){sum=NaN;return run()}show(Math.min(60,sum/4),'Keep scrolling to refresh');wr=setTimeout(()=>pl.classList.contains('busy')||show(0,'',true),350)},{passive:true});
+  addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;if(!on&&(dy<=0||Math.abs(dx)>dy||e.touches.length>1)){y0=null;return}if(e.cancelable)e.preventDefault();on=true;d=Math.max(0,Math.min(100,dy*.55));hint(d)},{passive:false});
+  addEventListener('touchend',()=>{if(on){d>=GO?run():show(0,true)}y0=null;on=false});
+  addEventListener('touchcancel',()=>{if(on)show(0,true);y0=null;on=false});
+  addEventListener('wheel',e=>{const n=Date.now();if(n-last>250)sum=scrollY<=0&&e.deltaY<0?0:NaN;last=n;if(isNaN(sum)||pl.classList.contains('busy'))return;if(e.deltaY>0||scrollY>0){sum=NaN;return show(0,true)}sum-=e.deltaY;clearTimeout(wr);if(sum>=240){sum=NaN;return run()}show(Math.min(70,sum/3.4));wr=setTimeout(()=>pl.classList.contains('busy')||show(0,true),350)},{passive:true});
 }
 $('q').oninput=draw;$('farea').onchange=$('view').onchange=draw;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-loaded>12e4&&!draft)load()});
