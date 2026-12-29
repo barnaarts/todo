@@ -1,25 +1,284 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>To do</title>
+<title>My to-dos</title>
+<meta name="claude:search" content="A personal to-do app on top of a Notion Tasks database. It shows what is due today, what is coming up, what is waiting on someone and what has no date, and groups related tasks into projects. Finished tasks are crossed out and fade away. Tasks can be added, finished, postponed or parked as ideas, and each change is saved in Notion. The list fills the screen, with projects as blue bars, details as small bubbles, a snooze button on each task, and pull down to refresh. Also called a task list, planner or daily agenda.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-title" content="To do">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="favicon.png">
-<script>
-// The Home Screen icon saves the address with ?go, which opens the app at once.
-// The first visit stays here, so the icon can be added from this page.
-if(new URLSearchParams(location.search).has('go'))location.replace('https://claude.ai/artifact/18ogh4ZQ5XBf3jSmV1dnfs');
-else history.replaceState(null,'','?go');
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light}
-body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:#fff;color:#10183a;font:17px/1.5 system-ui,sans-serif;text-align:center}
-img{width:180px;height:180px}h1{font-size:26px;margin:0}p{margin:0;max-width:34ch}
-a{background:#1b3fd6;color:#fff;text-decoration:none;font-weight:700;padding:14px 32px;border-radius:10px}
-</style></head><body>
-<img src="apple-touch-icon.png" alt="">
-<h1>To do</h1>
-<p>To add this to your iPhone, tap Share, then Add to Home Screen.</p>
-<a href="https://claude.ai/artifact/18ogh4ZQ5XBf3jSmV1dnfs">Open my to-dos</a>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1230);--ink:light-dark(#10183a,#eef1ff);--dim:light-dark(#525b7d,#aab4da);--line:light-dark(#d9deef,#2a3565);--blue:light-dark(#1b3fd6,#1a35ad);--act:light-dark(#1b3fd6,#a9baff);--sun:#ffd83d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:820px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #10183a}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="To do">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head><body>
+<script src="standalone.js?v=2"></script>
+<style>
+main{padding:max(10px,env(safe-area-inset-top)) max(16px,4vw) calc(104px + env(safe-area-inset-bottom))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.panel{position:sticky;top:0;z-index:2;background:var(--blue);color:#fff;padding:max(12px,env(safe-area-inset-top)) 0 14px}
+.panel form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel .w{grid-column:1/-1}
+.panel input,.panel select{background:#fff;color:#10183a;border:0;padding:0 12px;color-scheme:light;width:100%}
+.panel button{border:1px solid #ffffff80;background:none;padding:0 14px}
+.panel .go{background:var(--sun);color:#10183a;border:0;font-weight:700}
+#dock{position:fixed;z-index:3;right:max(16px,calc(50vw - 394px));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+#dock button{width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--act);display:grid;place-items:center;box-shadow:0 2px 10px #10183a40;position:relative}
+#dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#dock #plus{width:60px;height:60px;background:var(--sun);color:#10183a;border:0}
+#dock [aria-expanded=true]{background:var(--blue);color:#fff}
+html{overscroll-behavior-y:contain}
+#pull{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dim);font-size:15px}
+#pull svg{width:20px;height:20px;fill:none;stroke:var(--act);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#pull.go svg{transform:rotate(180deg)}#pull.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+#fil.on::after{content:"";position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid #10183a}
+#chip{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+#chip button{border:0;background:none;color:var(--act);font-weight:700;padding:0 6px;flex:none}
+h2{font-size:15px;margin:22px 0 2px;color:var(--dim);font-weight:700}#list>h2:first-child{margin-top:4px}
+#list>h2.ph{margin-bottom:0}
+h2.pj{margin:8px 0 0;color:#fff;background:var(--blue);border-radius:10px}
+.pj button{width:100%;border:0;background:none;padding:0 12px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:19px;text-align:start;min-height:52px}
+.pj svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pj [aria-expanded=false] svg{transform:rotate(-90deg)}
+.hint{color:var(--dim);margin:14px 0;max-width:60ch}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+li.op{align-items:start}
+.zz{border:1px solid var(--line);background:none;color:var(--act);border-radius:22px;padding:0 12px;font-size:14px;font-weight:500;margin-left:6px}
+.ok{width:44px;height:44px;border:0;background:none;padding:9px}
+.ok i{display:block;width:26px;height:26px;border:2px solid var(--act);border-radius:50%}
+@media(hover:hover){.ok:hover i{background:var(--sun)}}
+button{-webkit-tap-highlight-color:transparent}
+.off{animation:fade 30s linear forwards}@keyframes fade{to{opacity:0}}
+.off b{text-decoration:line-through;text-decoration-thickness:2px}.off .ok i{background:var(--act);position:relative}
+.off .ok i::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.nm{border:0;background:none;text-align:start;padding:5px 6px;width:100%;overflow-wrap:anywhere}
+.nm b{display:block;font-weight:500;font-size:17px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tags span{background:light-dark(#e8ecf9,#232e5e);color:var(--ink);border-radius:12px;padding:1px 9px;font-size:13px;line-height:20px}
+.tags .late{background:var(--sun);color:#10183a;font-weight:700}
+.tags .st{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tags .pr{background:var(--blue);color:#fff}
+.ed{grid-column:2/-1;padding:0 0 8px 6px;display:grid;gap:8px}
+.ed textarea{font:500 17px/1.35 "Hanken Grotesk",system-ui,sans-serif;color:inherit;background:transparent;border:2px solid var(--act);border-radius:8px;padding:9px 10px;width:100%;resize:none;field-sizing:content}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two label{font-size:14px;color:var(--dim)}
+.two input,.two select{display:block;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px;-webkit-appearance:none;appearance:none}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button,.acts a{border:1px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 12px;font-size:15px;color:var(--act);display:inline-flex;align-items:center;text-decoration:none}
+.acts .go{background:var(--sun);color:#10183a;border:0;font-weight:700;padding:0 22px}
+#err{border:2px solid var(--act);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+#toast{position:fixed;z-index:4;inset:auto 16px calc(90px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:#10183a;color:#fff;border:1px solid #ffffff50;border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+#toast button{background:var(--sun);color:#10183a;border:0;font-weight:700;padding:0 16px}
+</style>
+<div id="pull" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg><span></span></div>
+<h1 class="sr">My to-dos</h1><p id="sum" class="sr" role="status"></p>
+<section class="panel" id="padd" aria-label="Add a task" hidden><div class="in"><form id="add">
+<input class="w" id="aname" aria-label="New task" placeholder="New task" autocomplete="off" maxlength="300" enterkeyhint="done">
+<select id="awhen" aria-label="When"><option value="today">Today</option><option value="tom">Tomorrow</option><option value="mon">Next Monday</option><option value="none">No date</option></select>
+<select id="aarea" aria-label="Area"><option value="">No area</option></select>
+<button type="button" data-shut>Cancel</button><button class="go" id="abtn">Add</button></form></div></section>
+<section class="panel" id="pfil" aria-label="Refine" hidden><div class="in"><form id="ref2">
+<input class="w" id="q" type="search" aria-label="Search all tasks" placeholder="Search tasks" enterkeyhint="search">
+<select id="view" aria-label="Show"></select>
+<select id="farea" aria-label="Filter by area"><option value="">All areas</option></select>
+<button type="button" data-clear>Clear</button><button class="go">Show</button></form></div></section>
+<main class="in">
+<div id="err" role="alert" hidden></div>
+<div id="chip" hidden><span id="ctext"></span><button type="button" data-clear>Clear</button></div>
+<div id="list"></div>
+</main>
+<div id="dock">
+<button id="fil" type="button" aria-label="Refine search" aria-expanded="false" aria-controls="pfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+<button id="plus" type="button" aria-label="Add task" aria-expanded="false" aria-controls="padd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+<script>
+{
+const DS='collection://96c7f605-300d-48f6-8f9a-37b6e32a4b21',V='0.0.5';
+const AREAS=['Outreach','Admin & legal','Grants','Marketing','Fundraising','Design & web','Finance','Curriculum','Logistics','Budget & Admin','Info Session','Personal'];
+const VIEWS=[['all','All tasks'],['today','Today and overdue'],['coming-up','Coming up'],['waiting','Waiting'],['no-date','No date'],['projects','Projects']];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let T=[],mcp=null,open=null,draft=null,dirty=false,loading=false,loaded=0,partial=true,busy=new Set(),undoFn=null,tt;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return ymd(d)};
+const when=k=>k==='today'?plus(0):k==='tom'?plus(1):k==='mon'?plus((8-new Date().getDay())%7||7):null;
+const at=s=>new Date(s+'T12:00');
+const nice=s=>at(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',...(s.slice(0,4)!==plus(0).slice(0,4)&&{year:'numeric'})});
+const clean=s=>String(s||'Untitled').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,'').replace(/\\([^\w\s])/g,'$1').trim();
+const conv=r=>{const s=r['date:Due:start']||null;return{url:r.url,src:String(r.Name||''),name:clean(r.Name),status:r.Status||'',owner:r.Owner,area:r.Area||'',project:r.Project||'',action:r.Action||'',created:r.created||'',raw:{s,e:r['date:Due:end']||null,t:r['date:Due:is_datetime']?1:0},due:s?(r['date:Due:is_datetime']?ymd(new Date(s)):s.slice(0,10)):null}};
+const E={needs_reauth:'Notion needs reconnecting. Open Settings, then Connectors in Claude, and reconnect it.',server_not_connected:'Notion is not connected here. Check Settings, then Connectors in Claude.',selection_required:'You have more than one Notion connection. Choose which one this page should use, then refresh.',not_in_manifest:'This page is not allowed to use Notion. Refresh the page and allow it.',consent_required:'This page needs your permission to use Notion. Pull down to refresh and allow it.',approval_required:'Notion changes need your approval. Try again and allow it.',blocked_by_policy:'This Notion action is unavailable here.',rate_limited:'Too many requests just now. Wait a minute, then refresh.',server_unavailable:'Notion is not answering. Try again in a moment.'};
+const say=e=>/usage_limit|usage limit|allowance/i.test(e?.message||'')?'Notion has reached its limit for now. Your tasks are safe. Wait about 15 minutes, then pull down to refresh.':/view/i.test(e?.message||'')&&/not.?found|could not find/i.test(e.message)?'The Notion view "My to-dos app (keep)" is missing from Tasks. Ask Claude to create it again.':E[e?.code]||'Notion reported a problem: '+(e?.message||'unknown error');
+const fail=m=>{$('err').textContent=m||'';$('err').hidden=!m};
+const VIEW='https://app.notion.com/p/72e10cc9491943eaad8bb8ba792a0c8c?v=4446e346c22e81c1af51000c968069ad'; // saved Notion view: no query quota, unlike rows/sql mode
+const mine=t=>(t.owner==='Albert'||t.owner==='K&A')&&!['Done','Idea'].includes(t.status);
+async function load(){
+  if(loading||busy.size)return;loading=true;fail();draw();
+  try{
+    mcp??=await window.claude?.use('mcp');
+    if(!mcp)throw{code:'none'};
+    let cur,acc=[],n=0;
+    do{
+      const data={mode:'view',view_url:VIEW,filter_properties:['Name','Status','Owner','Area','Action','Due','created','Project'],page_size:100};
+      if(cur)data.start_cursor=cur;
+      const r=await mcp.callTool('Notion','notion-query-data-sources',{data,instructions_version:V},{cache:false});
+      let p=r.payload;if(typeof p==='string')p=JSON.parse(p);
+      if(!Array.isArray(p?.results))throw{message:'the task list came back in an unexpected form'};
+      acc=acc.concat(p.results.map(conv).filter(mine));cur=p.has_more?p.next_cursor:null;
+      if(!loaded){T=acc.slice();draw()}
+    }while(cur&&++n<20);
+    if(!busy.size){const g=T.filter(t=>t.gone);T=acc.filter(t=>!g.some(x=>x.url===t.url)).concat(g)}loaded=Date.now();partial=!!cur;
+  }catch(e){fail(e?.code==='none'?'Open this page in Claude, signed in to your account, to load your tasks.':say(e))}
+  loading=false;draw();flush();
+}
+const props=t=>({Name:t.src,Area:t.area||null,Project:t.project||null,Status:t.status||null,'date:Due:start':t.raw.s,'date:Due:end':t.raw.e,'date:Due:is_datetime':t.raw.t});
+async function save(t,ch,msg,isUndo){
+  if(busy.has(t.url)||loading)return toast(loading?'Still loading. Try again in a second.':'Still saving that task.');
+  t=T.find(x=>x.url===t.url)||t;
+  const old={status:t.status,due:t.due,raw:t.raw,name:t.name,src:t.src,area:t.area,project:t.project},had=T.includes(t),kept=draft?.u===t.url?draft:null;
+  Object.assign(t,ch);
+  const p={},a=props(t),b=props({...t,...old});
+  for(const k in a)if(a[k]!==b[k])p[k]=a[k];
+  if(p['date:Due:start'])p['date:Due:is_datetime']=t.raw.t;
+  if(!t.raw.s)delete p['date:Due:is_datetime'];
+  if(kept)draft=null;
+  if(!Object.keys(p).length){open=null;return draw()}
+  const stamp=t.status==='Done'?Date.now():0;t.gone=stamp;if(stamp)t.was=old.status;
+  const live=t.status!=='Idea';
+  if(!live)T=T.filter(x=>x!==t);else if(!had)T.push(t);
+  open=null;busy.add(t.url);draw();toast('Saving');
+  try{
+    await mcp.callTool('Notion','notion-update-page',{page_id:t.url,command:'update_properties',properties:p,instructions_version:V});
+    busy.delete(t.url);fail();toast(msg,isUndo?null:()=>save(t,old,'Undone',true));if(stamp)setTimeout(()=>sweep(t,stamp),Math.max(0,stamp+3e4-Date.now()));flush();
+  }catch(e){
+    busy.delete(t.url);Object.assign(t,old);t.back=0;t.gone=old.status==='Done'?Date.now():0;if(t.gone){const g=t.gone;setTimeout(()=>sweep(t,g),3e4)}if(kept&&!draft){draft=kept;open=t.url}T=T.filter(x=>x!==t);if(had)T.push(t);
+    $('toast').hidden=true;fail(say(e)+' The change may not have been saved. Pull down to refresh and check.');
+  }
+  draw();
+}
+function sweep(t,g){if(t.gone!==g||t.back)return;T=T.filter(x=>x!==t);draw()}
+// Tapping a fading task: show it dark and open at once, then undo "Done" in Notion as soon as no other save or load is running
+function revive(t){
+  if(busy.has(t.url)||loading){t.back=1;open=t.url;return draw()}
+  const o=!t.back||open===t.url;t.back=0;save(t,{status:t.was},'Back on your list',true);if(o)open=t.url;draw();
+}
+const flush=()=>T.filter(t=>t.back&&t.gone&&!busy.has(t.url)).forEach(revive);
+const editName=t=>/\]\(|<[^>]+>/.test(t.src)?t.src:t.name; // keep links visible so an edit cannot drop them
+function changes(t){
+  const d=draft?.u===t.url?draft:{},c={},n=d.name?.replace(/\s+/g,' ').trim();
+  if(n&&n!==editName(t)){c.src=n;c.name=clean(n)}
+  if(d.area!=null&&d.area!==t.area)c.area=d.area;
+  if(d.project!=null&&d.project!==t.project)c.project=d.project;
+  if(d.due!=null&&d.due!==(t.due||'')&&(!d.due||/^20\d\d-/.test(d.due)))Object.assign(c,dated(d.due||null));
+  return c;
+}
+const dated=d=>({due:d,raw:{s:d,e:null,t:0}});
+function toast(m,u){$('tmsg').textContent=m;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:3500)}
+
+const sets=()=>{const n=plus(0),st=t=>t.gone?t.was:t.status,w=T.filter(t=>st(t)==='Waiting'),a=T.filter(t=>st(t)!=='Waiting'),id=(x,y)=>x.url<y.url?-1:1,by=(x,y)=>x.due<y.due?-1:x.due>y.due?1:id(x,y),doing=t=>st(t)==='Doing'?0:1; // a crossed-out task keeps its place: sort on the status it had, ties on url
+  return{now:a.filter(t=>t.due===n).sort(id),late:a.filter(t=>t.due&&t.due<n).sort((x,y)=>-by(x,y)),next:a.filter(t=>t.due>n).sort(by),wait:w.sort((x,y)=>(x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:id(x,y)),none:a.filter(t=>!t.due).sort((x,y)=>doing(x)-doing(y)||(x.created<y.created?1:x.created>y.created?-1:id(x,y)))}};
+const row=t=>{const n=plus(0),late=t.due&&t.due<n,g=t.gone&&!t.back,o=!g&&open===t.url,B=(a,x,c='')=>`<button type="button" data-a="${a}"${c}>${x}</button>`;
+  const li=`<li data-u="${esc(t.url)}"${g?` class="off" style="animation-delay:-${(Date.now()-t.gone)/1e3}s"`:o?' class="op"':''}><button class="ok" type="button" data-a="${g?'undone':'done'}" aria-label="${g?'Done. Put back':'Mark done'}: ${esc(t.name)}"><i></i></button>`;
+  if(o){const d=draft?.u===t.url?draft:{},ar=d.area??t.area;
+    return li+`<div class="ed"><textarea data-f="name" aria-label="Task name" rows="${Math.ceil((d.name??editName(t)).length/34)||1}" maxlength="1000" enterkeyhint="done">${esc(d.name??editName(t))}</textarea>
+<div class="two"><label>Date<input type="date" data-f="due" value="${esc(d.due??t.due??'')}"></label><label>Area<select data-f="area"><option value="">No area</option>${[...new Set([...AREAS,...(t.area?[t.area]:[])])].map(x=>`<option${x===ar?' selected':''}>${esc(x)}</option>`).join('')}</select></label>${projs().length?`<label>Project<select data-f="project"><option value="">No project</option>${projs().map(x=>`<option${x===(d.project??t.project)?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}</div>
+<div class="acts">${B('save','Save',' class="go"')}${B('cancel','Cancel')}</div>
+<div class="acts">${t.due!==n?B('today','Today'):''}${B('tom','Tomorrow')}${B('mon','Next Monday')}${t.status==='Waiting'?B('todo','Back to to-do'):B('wait','Waiting')}${B('idea','Idea')}${/^https:\/\//.test(t.url)?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div></div></li>`}
+  const tag=(x,c)=>x?`<span${c?` class="${c}"`:''}>${esc(x)}</span>`:'';
+  const m=[tag(t.due&&(late?'Overdue, ':'')+(t.due===n?'Today':nice(t.due)),late?'late':''),tag($('view').value==='all'||$('view').value==='projects'?'':t.project,'pr'),tag(t.status==='Doing'||t.status==='Waiting'?t.status:'','st'),tag(t.action),tag(t.area),tag(t.owner==='K&A'?'with Katie':'')].filter(Boolean).join(' ');
+  return li+`<div><button class="nm" type="button" data-a="${g?'undone':'open'}"${g?` aria-label="Put back and edit: ${esc(t.name)}"`:' aria-expanded="false"'}><b>${esc(t.name)}</b>${m?`<span class="tags">${m}</span>`:''}</button></div>${g?'':`<button class="zz" type="button" data-a="snz" aria-label="Snooze to ${nice(snz(t))}: ${esc(t.name)}">Snooze</button>`}</li>`};
+// Snooze: the Monday of next week, or the Monday after its date if it is already due later than today
+const snz=t=>{const n=plus(0),d=at(t.due>n?t.due:n);d.setDate(d.getDate()+((8-d.getDay())%7||7));return ymd(d)};
+const projs=()=>[...new Set(T.map(t=>t.project).filter(Boolean))].sort();
+let shut=new Set();try{shut=new Set(JSON.parse(localStorage.getItem('todo-shut')||'[]'))}catch{}
+const pblock=(p,l)=>{const c=shut.has(p);return l.length?`<h2 class="pj"><button type="button" data-p="${esc(p)}" aria-expanded="${!c}"><span>${esc(p)} (${cnt(l)})</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>${c?'':`<ul>${l.map(row).join('')}</ul>`}`:''};
+const cnt=l=>l.filter(t=>!t.gone||t.back).length;
+const block=(h,l)=>l.length?`<h2>${h} (${cnt(l)})</h2><ul>${l.map(row).join('')}</ul>`:'';
+function draw(){
+  const s=sets(),v=$('view').value||'all',q=$('q').value.trim().toLowerCase(),fa=$('farea').value;
+  const f=l=>l.filter(t=>(!fa||t.area===fa)&&(!q||open===t.url||(t.name+' '+t.area+' '+t.project+' '+t.action).toLowerCase().includes(q)));
+  $('sum').textContent=!T.length&&loading?'Loading your tasks from Notion':!loaded&&!loading?'Tasks not loaded':`${cnt(s.now)} due today, ${cnt(s.late)} overdue`+(loading?', still loading':'');
+  const c={all:cnt(T),today:cnt(s.now)+cnt(s.late),'coming-up':cnt(s.next),waiting:cnt(s.wait),'no-date':cnt(s.none),projects:cnt(T.filter(t=>t.project))};
+  VIEWS.forEach(([k,n],i)=>{const x=`${n} (${c[k]})`,o=$('view').options[i];if(o.text!==x)o.text=x});
+  const on=[v!=='all'&&VIEWS.find(x=>x[0]===v)[1],fa,q&&`“${$('q').value.trim()}”`].filter(Boolean);
+  $('fil').classList.toggle('on',!!on.length);$('chip').hidden=!on.length||!$('pfil').hidden;$('ctext').textContent=on.join(', ');
+  // never redraw under someone who is typing in a task
+  const ae=document.activeElement;if(ae?.matches('#list [data-f]')){dirty=true;return}
+  dirty=false;
+  const order=[...[...s.late].reverse(),...s.now,...s.next,...s.none,...s.wait],pr=v==='all'||v==='projects'?projs().map(p=>pblock(p,f(order.filter(t=>t.project===p)))).join(''):'';
+  if(v==='all')for(const k in s)s[k]=s[k].filter(t=>!t.project); // in All, a project's tasks sit together in its own block
+  const e=plus(7),is=k=>v==='all'||v===k,nx=f(s.next);
+  let h=(pr?'<h2 class="ph">Projects</h2>'+pr:'')+(is('today')?block('Due today',f(s.now))+block('Overdue',f(s.late)):'')+(is('coming-up')?block('Next 7 days',nx.filter(t=>t.due<=e))+block('Later',nx.filter(t=>t.due>e)):'')+(is('waiting')?block('Waiting',f(s.wait)):'')+(is('no-date')?block('No date',f(s.none)):'');
+  if(!h)h=loading&&!T.length?'<p class="hint">Loading your tasks from Notion</p>':loaded?`<p class="hint">${on.length?'No open task matches that.':'Nothing to do. Press + to add a task.'}</p>`:'';
+  else if(loaded&&partial&&!loading)h+='<p class="hint">Not every task could be loaded. Pull down at the top to try again.</p>';
+  const u=$('list').contains(ae)&&ae.closest('[data-u]')?.dataset.u,ak=ae?.dataset?.a;
+  $('list').innerHTML=h;
+  if(u){const l=[...$('list').children].flatMap(x=>[...x.children]).find(x=>x.dataset.u===u);(l?.querySelector(`[data-a="${ak}"]`)||l?.querySelector('[data-a]'))?.focus({preventScroll:true})}
+}
+const find=e=>{const u=e.target.closest('[data-u]')?.dataset.u;return T.find(t=>t.url===u)};
+function act(a,t){
+  if(document.activeElement?.matches('#list [data-f]'))document.activeElement.blur();
+  if(t.gone&&!t.back)return revive(t);
+  const c=changes(t);
+  if(a==='open'){
+    const p=draft&&T.find(x=>x.url===draft.u),pc=p?changes(p):{};
+    if(Object.keys(pc).length){if(busy.has(p.url)||loading)return toast('Still saving. Try again in a second.');save(p,pc,'Saved')}
+    draft=null;open=t.url;draw();
+  }
+  else if(a==='cancel'){draft=null;open=null;draw()}
+  else if(a==='save')save(t,c,'Saved');
+  else if(a==='done')save(t,{...c,status:'Done'},'Done');
+  else if(a==='snz'){const d=snz(t);save(t,{...c,...dated(d)},'Snoozed to '+nice(d))}
+  else if(a==='idea')save(t,{...c,status:'Idea'},'Moved to ideas');
+  else if(a==='wait')save(t,{...c,status:'Waiting'},'Moved to Waiting');
+  else if(a==='todo')save(t,{...c,status:'To do'},'Back on your list');
+  else save(t,{...c,...dated(when(a))},'Moved to '+nice(when(a)));
+}
+$('list').addEventListener('click',e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){shut.has(p)?shut.delete(p):shut.add(p);try{localStorage.setItem('todo-shut',JSON.stringify([...shut]))}catch{}draw();[...document.querySelectorAll('[data-p]')].find(x=>x.dataset.p===p)?.focus({preventScroll:true});return}const t=find(e),a=e.target.closest('[data-a]')?.dataset.a;if(t&&(a||(t.gone&&!t.back)))act(a,t)});
+$('list').addEventListener('input',e=>{const k=e.target.dataset.f,t=find(e);if(!k||!t)return;if(draft?.u!==t.url)draft={u:t.url};draft[k]=e.target.value});
+$('list').addEventListener('focusout',()=>setTimeout(()=>dirty&&draw(),350)); // wait so a tap on a button still lands
+$('list').addEventListener('keydown',e=>{const t=e.target.dataset.f&&find(e);if(!t||e.isComposing)return;if(e.key==='Enter'&&!e.target.matches('select')){e.preventDefault();act('save',t)}else if(e.key==='Escape')act('cancel',t)});
+function panel(id){for(const[p,b]of[['padd','plus'],['pfil','fil']]){const o=p===id&&$(p).hidden;$(p).hidden=!o;$(b).setAttribute('aria-expanded',o);if(o)$(p).querySelector('input').focus({preventScroll:true})}draw()}
+$('plus').onclick=()=>panel('padd');$('fil').onclick=()=>panel('pfil');
+$('ref2').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();panel();scrollTo(0,0)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-shut]'))panel();if(e.target.closest('[data-clear]')){$('q').value='';$('farea').value='';$('view').value='all';panel();scrollTo(0,0)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.panel'))panel()});
+$('add').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('aname').value.trim(),b=$('abtn');if(!name||b.disabled)return;
+  if(!mcp)return fail('Notion is not connected yet, so the task was not saved.');
+  const d=when($('awhen').value),area=$('aarea').value,p={Name:name,Owner:'Albert',Status:'To do'};
+  if(d){p['date:Due:start']=d;p['date:Due:is_datetime']=0}if(area)p.Area=area;
+  b.disabled=true;toast('Saving');
+  try{
+    await mcp.callTool('Notion','notion-create-pages',{parent:{type:'data_source_id',data_source_id:DS.slice(13)},pages:[{properties:p}],instructions_version:V});
+    $('aname').value='';fail();if(!$('padd').hidden)panel();toast('Added to Notion');b.disabled=false;load();
+  }catch(x){$('toast').hidden=true;fail(say(x)+' The task may not have been added. Pull down to refresh and check before adding it again.');b.disabled=false}
+});
+$('undo').onclick=()=>{const u=undoFn;$('toast').hidden=true;u?.()};
+{ // pull down (or scroll up at the top with a trackpad) to refresh
+  const pl=$('pull'),lab=pl.lastElementChild,GO=64;let y0=null,x0=0,d=0,on=false,sum=NaN,last=0,wr;
+  const show=(h,m,ease)=>{pl.style.transition=ease?'height .2s':'none';pl.style.height=h+'px';if(m)lab.textContent=m;pl.classList.toggle('go',h>=GO)};
+  const run=async()=>{pl.classList.add('busy');show(48,'Refreshing',true);try{await load()}finally{pl.classList.remove('busy');show(0,'',true)}};
+  const hint=h=>show(h,h>=GO?'Let go to refresh':'Pull down to refresh');
+  addEventListener('touchstart',e=>{y0=null;on=false;if(e.touches.length===1&&scrollY<=0&&!pl.classList.contains('busy')&&!e.target.closest('.panel,#dock,#toast,input,select,textarea')){y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0}},{passive:true});
+  addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;if(!on&&(dy<=0||Math.abs(dx)>dy||e.touches.length>1)){y0=null;return}if(e.cancelable)e.preventDefault();on=true;d=Math.max(0,Math.min(90,dy*.5));hint(d)},{passive:false});
+  addEventListener('touchend',()=>{if(on){d>=GO?run():show(0,'',true)}y0=null;on=false});
+  addEventListener('touchcancel',()=>{if(on)show(0,'',true);y0=null;on=false});
+  addEventListener('wheel',e=>{const n=Date.now();if(n-last>250)sum=scrollY<=0&&e.deltaY<0?0:NaN;last=n;if(isNaN(sum)||pl.classList.contains('busy'))return;if(e.deltaY>0||scrollY>0){sum=NaN;return show(0,'',true)}sum-=e.deltaY;clearTimeout(wr);if(sum>=240){sum=NaN;return run()}show(Math.min(60,sum/4),'Keep scrolling to refresh');wr=setTimeout(()=>pl.classList.contains('busy')||show(0,'',true),350)},{passive:true});
+}
+$('q').oninput=draw;$('farea').onchange=$('view').onchange=draw;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-loaded>12e4&&!draft)load()});
+$('view').innerHTML=VIEWS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+for(const i of['aarea','farea'])$(i).insertAdjacentHTML('beforeend',AREAS.map(a=>`<option>${esc(a)}</option>`).join(''));
+draw();load();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>

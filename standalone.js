@@ -1,6 +1,6 @@
 // Lets the app run outside Claude: sends its Notion calls to the go-between (worker.js), with a passcode kept on this device.
 (() => {
-  const API = ''; // address of the Cloudflare Worker
+  const API = 'https://todo.crimson-shadow-231d.workers.dev/'; // address of the Cloudflare Worker
   const KEY = 'todo-passcode', SEND = { method: 'POST' };
   let code = '', gate = null;
   try { code = localStorage.getItem(KEY) || '' } catch {}
