@@ -57,9 +57,11 @@ h2 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-wid
 h2.pj{color:#fff;background:var(--blue)}h2.pj small{background:#fff;color:#1b3fd6}h2.pj button{padding:0 12px 0 16px}
 .hint{color:var(--dim);margin:14px 0;max-width:60ch}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;border-top:1px solid light-dark(#10183a24,#ffffff2b);padding:8px 0}
+li{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;border-top:1px solid light-dark(#10183a24,#ffffff2b);padding:8px 0}
 li.op{align-items:start}
-.zz{border:0;background:light-dark(#ffffffb0,#ffffff1c);color:var(--act);border-radius:22px;padding:0 12px;font-size:14px;font-weight:500;margin-left:6px}
+.zz{position:absolute;right:0;top:9px;border:0;background:light-dark(#ffffffb0,#ffffff1c);color:var(--act);border-radius:17px;padding:0 13px;font-size:14px;font-weight:500;min-height:34px}
+.zz::after{content:"";position:absolute;inset:-7px -8px}
+li:not(.op)>div{grid-column:2/-1}li:not(.op) .nm b{padding-right:84px;min-height:32px;display:flex;align-items:center}
 .ok{width:50px;height:50px;border:0;background:none;padding:8px}
 .ok i{display:block;width:34px;height:34px;border:3px solid var(--act);border-radius:50%;background:light-dark(#ffffffb0,transparent)}
 .ok.new i{animation:boing .45s}@keyframes boing{0%{transform:scale(.4)}55%{transform:scale(1.35)}100%{transform:none}}
