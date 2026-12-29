@@ -38,25 +38,26 @@ main.in{--x:max(12px,calc(50vw - 400px));max-width:none;padding:0 0 calc(150px +
 #dock #plus{width:64px;height:64px;background:#ffd83dcc;color:#10183a}
 #dock [aria-expanded=true]{background:#1b3fd6b3;color:#fff}
 html{overscroll-behavior-y:contain}
-#pull{height:44px;position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:light-dark(#dbe3ff,#1b2a72)}
+#pull{height:0;position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:light-dark(#dbe3ff,#1b2a72)}
+#pz{position:absolute;z-index:1;inset:0 0 auto;height:calc(74px + env(safe-area-inset-top));overflow:hidden;touch-action:none}body:has(.panel:not([hidden])) #pz{display:none}#err,#chip{position:relative;z-index:1}
 #psw{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;touch-action:none}
 #pull svg{width:160px;height:110px;flex:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 #dock .up{background:#1b3fd6d9;color:#fff;box-shadow:inset 0 1.5px 1px #ffffff90,0 5px 16px #10183a40}
 #fil.on:not(.up)::after{content:"";position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid #10183a}
 #chip{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
 #chip button{border:0;background:none;color:var(--act);font-weight:700;padding:0 6px;flex:none}
-.grp{--g:transparent;background:var(--g);padding:4px var(--x) 12px;scroll-margin-top:calc(70px + env(safe-area-inset-top))}
-.k-projects{padding:0}.k-projects>h2{padding:0 var(--x)}
-.k-now{--g:light-dark(#fff1ad,#3b3510)}.k-late{--g:light-dark(#ffe0cf,#43261b)}.k-week{--g:light-dark(#d9effd,#0f3249)}.k-later{--g:light-dark(#e9e3fb,#2b2359)}.k-wait{--g:light-dark(#e6e8ee,#262c40)}.k-none{--g:light-dark(#f4f1e6,#1f2130)}
+.grp{--g:transparent;--h:light-dark(#c2ceff,#2c3f9c);background:var(--g);padding:0 var(--x) 12px;margin:0 0 20px;scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+.grp>h2{margin:0 calc(-1*var(--x));padding:0 var(--x);background:var(--h)}.k-projects{padding:0}.k-projects>h2{margin:0}.grp:has(>h2 [aria-expanded=false]){padding-bottom:0}
+.k-now{--g:light-dark(#fff1ad,#3b3510);--h:light-dark(#ffd95c,#6b5d0c)}.k-late{--g:light-dark(#ffe0cf,#43261b);--h:light-dark(#ffb894,#7d3f25)}.k-week{--g:light-dark(#d9effd,#0f3249);--h:light-dark(#9ed6fa,#17557c)}.k-later{--g:light-dark(#e9e3fb,#2b2359);--h:light-dark(#c9baf7,#4a3b98)}.k-wait{--g:light-dark(#e6e8ee,#262c40);--h:light-dark(#c3c9d6,#444d6b)}.k-none{--g:light-dark(#f4f1e6,#1f2130);--h:light-dark(#ddd6bb,#3b3e58)}
 h2{margin:0;font-size:20px;line-height:1.2}
 h2 button{width:100%;border:0;background:none;padding:0 4px 0 6px;display:flex;align-items:center;gap:10px;font-weight:700;text-align:start;min-height:54px}
 h2 button span{flex:1}h2 small{font-size:15px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:14px;padding:2px 11px}
 h2 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}h2 [aria-expanded=false] svg{transform:rotate(-90deg)}
-#tabs{position:sticky;top:0;z-index:1;pointer-events:none;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 0 -6px;padding:max(8px,env(safe-area-inset-top)) var(--x) 24px}
+#tabs{position:sticky;top:0;z-index:1;pointer-events:none;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 0 -6px;padding:max(14px,env(safe-area-inset-top)) var(--x) 24px}
 #tabs::-webkit-scrollbar{display:none}
 #tabs button{pointer-events:auto;flex:none;color:var(--ink);background:color-mix(in srgb,var(--g) 62%,transparent);border-radius:22px;padding:0 15px;font-size:15px;font-weight:700;-webkit-backdrop-filter:blur(10px) saturate(1.9);backdrop-filter:blur(10px) saturate(1.9);border:1px solid light-dark(#ffffffd9,#ffffff4d);box-shadow:inset 0 1.5px 1px light-dark(#fff,#ffffff80),inset 1.5px 0 1px #ffffff40,inset 0 -7px 12px light-dark(#ffffff80,#ffffff14),0 5px 16px #10183a40}
 #tabs .k-projects{background:#1b3fd6e6;color:#fff;box-shadow:inset 0 1.5px 1px #ffffff90,0 5px 16px #10183a40}#tabs [aria-current]{outline:2.5px solid var(--ink);outline-offset:-1px}
-.pw{background:light-dark(#dbe3ff,#1b2a72);}.pw+.pw{border-top:3px solid var(--bg)}.pw ul{padding:0 var(--x) 8px}
+.pw{background:light-dark(#dbe3ff,#1b2a72);}.pw+.pw{margin-top:10px}.pw ul{padding:0 var(--x) 8px}
 h2.pj{color:#fff;background:var(--blue)}h2.pj small{background:#fff;color:#1b3fd6}h2.pj{padding:0 var(--x)}
 .hint{color:var(--dim);margin:14px 0;max-width:60ch}
 ul{list-style:none;margin:0;padding:0}
@@ -250,7 +251,9 @@ function dress(root){if(iph)for(const b of root.querySelectorAll('button:not(.nm
 if(iph){
   document.body.insertAdjacentHTML('beforeend','<input type="checkbox" switch id="hsw" aria-hidden="true">');
   addEventListener('click',e=>{
-    if(e.target.id==='hsw'||e.target.id==='psw')return e.stopPropagation(); // the switch's own click: nothing else should hear it
+    if(e.target.id==='hsw')return e.stopPropagation(); // the switch's own click: nothing else should hear it
+    if(e.target.id==='psw'){ // a tap on the pull area, which lies over the tabs: pass it on to the tab below
+      e.stopPropagation();wake();const z=$('pz').style;z.visibility='hidden';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('button');z.visibility='';if(t)setTimeout(()=>t.click());return}
     const l=e.target.closest?.('.hl'),b=l?.parentElement;if(!l)return;
     wake();if(b.closest('#plus,#fil'))return; // these open the keyboard, which must happen inside the tap
     e.stopPropagation();setTimeout(()=>b.click()); // let the switch tick first: the action may redraw this button away
@@ -363,15 +366,16 @@ const sndText=()=>{$('snd').firstChild.nodeValue='Sound: '+(quiet?'off':'on');$(
 $('snd').onclick=()=>{quiet=!quiet;try{localStorage.setItem('todo-sound',quiet?'off':'on')}catch{}sndText();fx('done')};
 $('undo').onclick=()=>{if($('toast').classList.contains('und'))return;const u=undoFn;undoFn=null;$('toast').classList.add('und');$('ulab').textContent='Undone';fx('undo');clearTimeout(tt);tt=setTimeout(bye,550);u?later(u):want=true};
 { // pull the little one down (or scroll up at the top with a trackpad) to refresh
-  const pl=$('pull'),art=pl.firstElementChild,REST=44,GO=84,MAX=106;let y0=null,x0=0,on=false,ran=false,sum=NaN,last=0,wr,h=REST,raf=0,step=0,wet=0;
+  const pl=$('pull'),art=pl.firstElementChild,REST=0,GO=84,MAX=106;let y0=null,x0=0,on=false,ran=false,sum=NaN,last=0,wr,h=REST,raf=0,step=0,wet=0;
   // Ticks while pulling. iPhone plays one when a finger dragging a switch crosses its middle, so an invisible wide switch is kept under the finger and shifted
   // to the other side of it for every tick (technique from github.com/ilyassesalama/vibration and jcruzfff/haptick, both MIT). It needs 250 ms of touch first.
-  let sw=null,side=0,t1=0,held=false,ask=false;
-  if(iph){pl.insertAdjacentHTML('beforeend','<input type="checkbox" switch id="psw" aria-hidden="true">');sw=$('psw')}
+  let sw=null,side=0,t1=0,held=false,ask=false,ax='',mx=0,my=0,sx=0,sy=0,vy=0;
+  if(iph){pl.insertAdjacentHTML('afterend','<div id="pz"><input type="checkbox" switch id="psw" tabindex="-1" aria-hidden="true"></div>');sw=$('psw');$('tabs').after($('pz'))}
   const under=x=>{sw.style.cssText=`left:${x-(side?3000:1000)}px;width:4000px;height:8px;pointer-events:none`;sw.offsetWidth};
   const tug=(n='pull')=>{if(held)ask=true;else buzz(n)};
   const feel=x=>{if(!held)return;if(ask&&performance.now()-t1>=250){ask=false;side^=1;window.testTugs=(window.testTugs||0)+1}under(x)};
-  const letGo=()=>{if(!held)return;held=false;ask=false;sw.style.display='none';sw.offsetWidth;setTimeout(()=>sw.style.cssText='',Math.max(0,t1+310-performance.now()))};
+  const letGo=()=>{if(!held)return;held=false;ask=false;if(!ax)return; // it was a tap: leave the switch there for the click
+    sw.style.display='none';sw.offsetWidth;setTimeout(()=>sw.style.cssText='',Math.max(0,t1+310-performance.now()))};
   const limb=(x1,y1,x2,y2,seg,side)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,k=Math.hypot(x2-x1,y2-y1)/2,o=Math.sqrt(Math.max(0,seg*seg-k*k));return`M${x1} ${y1}L${mx+side*o} ${my}L${x2} ${y2}`};
   function person(h){ // stands on the list with bent knees and elbows, and straightens up as the roof rises
     if(h<20){art.innerHTML='';return}
@@ -379,7 +383,7 @@ $('undo').onclick=()=>{if($('toast').classList.contains('und'))return;const u=un
     art.innerHTML=`<path d="M-70 ${roof}H70" stroke="var(--sun)" stroke-width="9"/>`+L(-5,hip,-13,-3,19,-1)+L(5,hip,13,-3,19,1)+`<path d="M0 ${hip}V${neck}" stroke-width="9" stroke="var(--act)"/>`+L(-4,neck,-24,hand,17,-1)+L(4,neck,24,hand,17,1)+
       `<circle cx="0" cy="${neck-10}" r="9" fill="var(--sun)" stroke-width="3"/><path stroke-width="2" d="M-3 ${neck-12}v.1M3 ${neck-12}v.1M-4 ${neck-7}${ok?'q4 5 8 0':'h8'}"/>`+(ok?`<path stroke-width="3" d="M-46 -50l-8 -5M-46 -38h-9M46 -50l8 -5M46 -38h9"/>`:'');
   }
-  const set=v=>{h=v;pl.style.height=v+'px';person(Math.max(21,v))};
+  const set=v=>{h=v;pl.style.height=v+'px';person(v?Math.max(21,v):0)};
   const glide=(to,ms=220)=>new Promise(end=>{cancelAnimationFrame(raf);if(calm()){set(to);return end()}const from=h,t0=performance.now(),f=t=>{const q=Math.min(1,Math.max(0,t-t0)/ms);set(from+(to-from)*(1-(1-q)**3));q<1?raf=requestAnimationFrame(f):end()};raf=requestAnimationFrame(f)});
   function hint(v){ // the further you pull, the closer together the ticks
     const n=v<=REST?0:Math.floor(((v-REST)/(MAX-REST))**1.5*16)+1;if(n!==step&&v>REST)tug();if(v>=GO&&h<GO){tug('go');play('tick')}step=n;set(v)}
@@ -402,23 +406,27 @@ $('undo').onclick=()=>{if($('toast').classList.contains('und'))return;const u=un
   set(REST);
   addEventListener('touchstart',e=>{
     y0=null;on=ran=false;const p=e.touches[0],mine=e.target===sw&&sw;
-    if(mine&&!held&&e.touches.length===1){held=true;side=0;ask=false;t1=performance.now();under(p.clientX)}
+    if(mine&&!held&&e.touches.length===1){held=true;side=sw.checked?1:0;ask=false;ax='';t1=performance.now();mx=p.clientX;my=sy=p.clientY;vy=0;sx=$('tabs').scrollLeft}
     if(e.touches.length===1&&scrollY<=0&&!pl.classList.contains('busy')&&(mine||!e.target.closest('.panel,#dock,#toast,input,select,textarea'))){y0=p.clientY;x0=p.clientX;cancelAnimationFrame(raf)}
   },{passive:true});
   addEventListener('touchmove',e=>{
     const p=e.touches[0];
+    if(held){ // started on the pull area: decide once whether this is a pull, a swipe along the tabs or a scroll
+      const dx=p.clientX-mx,dy=p.clientY-my;if(!ax){if(Math.hypot(dx,dy)<9)return;ax=Math.abs(dx)>Math.abs(dy)?'x':dy>0&&y0!==null?'pull':'y'}
+      if(ax!=='pull'){y0=null;if(ax==='x')$('tabs').scrollLeft=sx-dx;else{vy=sy-p.clientY;scrollBy(0,vy)}sy=p.clientY;return under(p.clientX)}
+    }
     if(y0!==null&&!ran){
       const dy=p.clientY-y0,dx=p.clientX-x0;
       if(!on&&!held&&(dy<=0||Math.abs(dx)>dy||e.touches.length>1))y0=null;
-      else{if(!held&&e.cancelable)e.preventDefault();on=true;const v=REST+Math.max(0,Math.min(MAX-REST,dy*.42));hint(v);if(v>=MAX){ran=true;run()}} // pulled all the way: no need to let go
+      else{if(!held&&e.cancelable)e.preventDefault();on=true;const v=REST+Math.max(0,Math.min(MAX-REST,dy*.7));hint(v);if(v>=MAX){ran=true;run()}} // pulled all the way: no need to let go
     }
     if(performance.now()<wet)ask=held;
     feel(p.clientX);
   },{passive:false});
-  const lift=()=>{letGo();if(on&&!ran){h>=GO?run():glide(REST);step=0}y0=null;on=false};
+  const lift=()=>{if(held&&ax==='y'&&Math.abs(vy)>3)scrollBy({top:vy*22,behavior:calm()?'auto':'smooth'});letGo();if(on&&!ran){h>=GO?run():glide(REST);step=0}y0=null;on=false};
   addEventListener('touchend',lift);
   addEventListener('touchcancel',()=>{letGo();if(on&&!ran){glide(REST);step=0}y0=null;on=false});
-  addEventListener('wheel',e=>{const n=Date.now();if(n-last>250)sum=scrollY<=0&&e.deltaY<0?0:NaN;last=n;if(isNaN(sum)||pl.classList.contains('busy'))return;if(e.deltaY>0||scrollY>0){sum=NaN;glide(REST);return}sum-=e.deltaY;clearTimeout(wr);cancelAnimationFrame(raf);if(sum>=240){sum=NaN;return run()}set(REST+Math.min(38,sum/6));wr=setTimeout(()=>pl.classList.contains('busy')||glide(REST),350)},{passive:true});
+  addEventListener('wheel',e=>{const n=Date.now();if(n-last>250)sum=scrollY<=0&&e.deltaY<0?0:NaN;last=n;if(isNaN(sum)||pl.classList.contains('busy'))return;if(e.deltaY>0||scrollY>0){sum=NaN;glide(REST);return}sum-=e.deltaY;clearTimeout(wr);cancelAnimationFrame(raf);if(sum>=240){sum=NaN;return run()}set(Math.min(76,sum/3.1));wr=setTimeout(()=>pl.classList.contains('busy')||glide(REST),350)},{passive:true});
 }
 $('q').oninput=draw;$('farea').onchange=$('view').onchange=draw;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-loaded>12e4&&!draft)load()});
