@@ -1,9 +1,10 @@
 # My to-dos
 
-A one-page to-do app that reads and updates a Notion Tasks database.
+A to-do app that reads and updates a Notion Tasks database. Open it at https://barnaarts.github.io/todo/
 
-- `app/index.html` is the app. It has no build step.
-- `index.html` is the page for GitHub Pages. It carries the Home Screen icon and opens the app in Claude.
-- It runs as a Claude artifact, which gives it access to Notion. Opened anywhere else (this repo, GitHub Pages, a local file), it loads no tasks.
-- No tasks, passwords or keys are stored in this code.
-- It reads a saved Notion view called "My to-dos app (keep)". Don't delete that view.
+- `app/index.html` is the app, and also the version that runs inside Claude. Edit this one.
+- `python3 build.py` makes `index.html`, the standalone version, from it.
+- `standalone.js` asks for the passcode and sends requests to the go-between.
+- `worker.js` is the go-between. It runs on Cloudflare Workers with two secrets: `NOTION_KEY` and `PASSCODE`.
+
+Never put the Notion key or the passcode in this repo. It is public.
