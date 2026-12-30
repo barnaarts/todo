@@ -23,7 +23,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset
 </head><body>
 <script src="standalone.js?v=3"></script>
 <style>
-main.in{--x:max(12px,calc(50vw - 400px));max-width:none;padding:0 0 calc(150px + env(safe-area-inset-bottom))}
+main.in{min-height:100vh;--x:max(12px,calc(50vw - 400px));max-width:none;padding:0 0 calc(150px + env(safe-area-inset-bottom))}
 #err,#chip,.hint{margin-inline:var(--x)!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .panel{position:sticky;top:0;z-index:2;background:var(--blue);color:#fff;padding:max(12px,env(safe-area-inset-top)) 0 14px}
@@ -87,8 +87,10 @@ button{-webkit-tap-highlight-color:transparent}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two label{font-size:14px;color:var(--dim)}
 .two input,.two select{display:block;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px;-webkit-appearance:none;appearance:none}
+input[type=date]#mdate,.two input[type=date]{display:flex;align-items:center}input::-webkit-date-and-time-value{margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .acts button,.acts a{border:1px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 12px;font-size:15px;color:var(--act);display:inline-flex;align-items:center;text-decoration:none}
+.acts .no{background:#b3261e;color:#fff;border:0;font-weight:700}
 .acts .go{background:var(--sun);color:#10183a;border:0;font-weight:700;padding:0 22px}
 #err{border:2px solid var(--act);border-radius:8px;padding:12px 14px;margin-bottom:10px}
 #toast{position:fixed;z-index:2;inset:auto 6px calc(6px + env(safe-area-inset-bottom));max-width:812px;min-height:132px;margin:auto;background:var(--sun);color:#10183a;border-radius:30px;padding:12px 14px 14px 18px;display:grid;align-content:space-between;gap:8px;box-shadow:0 8px 30px #10183a66;animation:jump .45s cubic-bezier(.3,1.7,.5,1)}
@@ -286,7 +288,7 @@ const row=t=>{const n=plus(0),late=t.due&&t.due<n,g=t.gone&&!t.back,o=!g&&open==
   if(o){const d=draft?.u===t.url?draft:{},ar=d.area??t.area;
     return li+`<div class="ed"><textarea data-f="name" aria-label="Task name" rows="${Math.ceil((d.name??editName(t)).length/34)||1}" maxlength="1000" enterkeyhint="done">${esc(d.name??editName(t))}</textarea>
 <div class="two"><label>Date<input type="date" data-f="due" value="${esc(d.due??t.due??'')}"></label><label>Area<select data-f="area"><option value="">No area</option>${[...new Set([...AREAS,...(t.area?[t.area]:[])])].map(x=>`<option${x===ar?' selected':''}>${esc(x)}</option>`).join('')}</select></label>${projs().length?`<label>Project<select data-f="project"><option value="">No project</option>${projs().map(x=>`<option${x===(d.project??t.project)?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}</div>
-<div class="acts">${B('save','Save',' class="go"')}${B('cancel','Cancel')}</div>
+<div class="acts">${B('save','Save',' class="go"')}${B('cancel','Cancel',' class="no"')}</div>
 <div class="acts">${t.due!==n?B('today','Today'):''}${B('tom','Tomorrow')}${B('mon','Next Monday')}${t.status==='Waiting'?B('todo','Back to to-do'):B('wait','Waiting')}${B('idea','Idea')}${B('move','Move to…')}${/^https:\/\//.test(t.url)?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div></div></li>`}
   const tag=(x,c)=>x?`<span${c?` class="${c}"`:''}>${esc(x)}</span>`:'';
   const m=[tag(t.due&&(late?'Overdue, ':'')+(t.due===n?'Today':nice(t.due)),late?'late':''),tag($('view').value==='all'||$('view').value==='projects'?'':t.project,'pr'),tag(t.status==='Doing'||t.status==='Waiting'?t.status:'','st'),tag(t.action),tag(t.area),tag(t.owner==='K&A'?'with Katie':'')].filter(Boolean).join(' ');
@@ -359,6 +361,12 @@ function act(a,t){
   else save(t,{...c,...dated(when(a))},'Moved to '+nice(when(a)));
 }
 $('list').addEventListener('click',e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p){fx('tick');shut.has(p)?shut.delete(p):shut.add(p);keepShut();draw();[...$('list').querySelectorAll('[data-p]')].find(x=>x.dataset.p===p)?.focus({preventScroll:true});return}const t=find(e),a=e.target.closest('[data-a]')?.dataset.a;if(t&&(a||(t.gone&&!t.back))){if(a==='done'&&!busy.has(t.url)&&!loading)burst(e.target.closest('[data-a]'));act(a,t)}});
+// A tap on anything but a button or field saves the open task and closes it. A tap that only just misses a button is ignored
+document.querySelector('main').addEventListener('click',e=>{
+  const t=open&&T.find(x=>x.url===open),li=t&&$('list').querySelector('li.op');
+  if(!li||(t.gone&&!t.back)||e.target.closest('button,a,input,select,textarea,label'))return;
+  if([...li.querySelectorAll('button,a,input,select,textarea')].some(x=>{const b=x.getBoundingClientRect();return e.clientX>b.left-7&&e.clientX<b.right+7&&e.clientY>b.top-7&&e.clientY<b.bottom+7}))return;
+  act('save',t)});
 $('list').addEventListener('input',e=>{const k=e.target.dataset.f,t=find(e);if(!k||!t)return;if(draft?.u!==t.url)draft={u:t.url};draft[k]=e.target.value});
 $('list').addEventListener('focusout',()=>setTimeout(()=>dirty&&draw(),350)); // wait so a tap on a button still lands
 $('list').addEventListener('keydown',e=>{const t=e.target.dataset.f&&find(e);if(!t||e.isComposing)return;if(e.key==='Enter'&&!e.target.matches('select')){e.preventDefault();act('save',t)}else if(e.key==='Escape')act('cancel',t)});
